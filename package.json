@@ -1,0 +1,68 @@
+{
+  "name": "devils-bookmark-resume",
+  "version": "1.0.0",
+  "description": "The Devil's Bookmark Windows edition of Reactive Resume",
+  "author": "The Devil's Bookmark",
+  "license": "MIT",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --check main.cjs && node --test tests/*.test.cjs",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.devilsbookmark.resume",
+    "productName": "Devils Bookmark Resume",
+    "copyright": "Desktop adaptation by The Devil's Bookmark; Reactive Resume © Amruth Pillai",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "desktop.cjs",
+      "theme.css",
+      "assets/logo.png",
+      "LICENSE",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "compose.yml",
+        "to": "compose.yml"
+      }
+    ],
+    "win": {
+      "icon": "assets/logo.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Resume-${version}-${arch}-${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Resume-Setup-${version}-${arch}.${ext}",
+      "shortcutName": "Devil's Bookmark Resume"
+    },
+    "portable": {
+      "artifactName": "Resume-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}

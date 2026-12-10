@@ -1,0 +1,10 @@
+/* Desktop UI tokens only; the paper and PDF renderer are untouched. */
+html.dark {
+ color-scheme: dark !important;
+ --bg:#08080c !important; --surface:#0f0f17 !important; --raised:#191922 !important; --sunken:#0a0a10 !important;
+ --line:#292934 !important; --line-2:#41414e !important; --control-border:#777783 !important;
+ --ink:#f2f1f5 !important; --ink-2:#c5c3cf !important; --ink-3:#a19eae !important;
+ --accent:#e95b70 !important; --accent-hover:#ff8193 !important; --on-accent:#18090d !important;
+ --accent-soft:#3a1a26 !important; --accent-text:#ff9baa !important;
+ --warn:#f4a261 !important; --warn-mark:#f4a261 !important;
+}

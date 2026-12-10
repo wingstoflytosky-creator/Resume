@@ -1,0 +1,59 @@
+name: Resume Windows EXE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test pinned upstream backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          for k in DB_PASSWORD AUTH_SECRET ENCRYPTION_SECRET; do
+            echo "$k=$(openssl rand -hex 32)" >> .env
+          done
+          docker compose up -d --wait --wait-timeout 240
+          curl --fail --retry 10 --retry-delay 3 http://127.0.0.1:37831/api/health
+      - name: Backend diagnostics
+        if: failure()
+        run: docker compose logs --tail 150
+      - name: Clean test containers
+        if: always()
+        run: docker compose down -v
+  windows:
+    runs-on: windows-latest
+    needs: backend
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate source
+        run: npm test
+      - name: Build installer and portable EXE
+        run: npm run dist
+      - name: Publish EXEs directly to Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $tag = "desktop-v$version-${{ github.run_number }}"
+          $installer = Get-ChildItem dist/Resume-Setup-*.exe
+          $portable = Get-ChildItem dist/Resume-Portable-*.exe
+          if (!$installer -or !$portable) { throw "Missing EXE build output" }
+          Get-FileHash $installer.FullName,$portable.FullName -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content dist/SHA256SUMS.txt
+          gh release create $tag --target "${{ github.sha }}" --title "Resume Desktop $version (build ${{ github.run_number }})" --notes "The Devil's Bookmark Windows x64 edition. Requires Docker Desktop with Linux containers. Unsigned build. Based on Reactive Resume v6.1.2." $installer.FullName $portable.FullName dist/SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { throw "Release publishing failed" }
